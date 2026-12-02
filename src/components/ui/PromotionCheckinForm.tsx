@@ -107,7 +107,7 @@ export default function PromotionCheckinForm({ events, onSent }: { events: Sheet
   };
   const screen = screens[step];
   return <Card>
-    <form onSubmit={handleSubmit} className="relative"><HoneypotField />
+    <form onSubmit={handleSubmit} data-form-type="promotion" className="relative"><HoneypotField />
       <StepShell stepKey={step} index={index} total={steps.length} title={screen.title} hint={screen.hint} onBack={index > 0 ? () => setStep(steps[index - 1]) : undefined}>{screen.body}</StepShell>
     </form>
   </Card>;

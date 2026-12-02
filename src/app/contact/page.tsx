@@ -224,7 +224,7 @@ export default function ContactPage() {
                   GET IN TOUCH
                 </motion.h2>
 
-                <form onSubmit={handleSubmit} className="space-y-8">
+                <form onSubmit={handleSubmit} data-form-type="enquiry" className="space-y-8">
                   <HoneypotField />
                   {/* Name + Email row */}
                   <motion.div

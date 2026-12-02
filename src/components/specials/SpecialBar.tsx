@@ -58,7 +58,7 @@ export default function SpecialBar({ special, tucked }: { special: Special | nul
       {/* A light sweep every few seconds, so the bar catches the eye without blinking. */}
       {!reduceMotion && <motion.span aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
         initial={{ left: "-40%" }} animate={{ left: "140%" }} transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 4 }} />}
-      <Link href={`/${special.slug}`} aria-label={`${special.name}: see the deals`} className="relative block h-full font-headline text-[15px] leading-none tracking-wider sm:text-base">
+      <Link href={`/${special.slug}`} data-special-link="bar" aria-label={`${special.name}: see the deals`} className="relative block h-full font-headline text-[15px] leading-none tracking-wider sm:text-base">
         {/* Wide screens: the whole line, centered. */}
         <span className="hidden h-full items-center justify-center gap-3 px-11 lg:flex"><BarLine special={special} timeLeft={timeLeft} /></span>
         {/* Narrower screens: the same line as a ticker (two copies, so the loop is seamless). Static if motion is reduced. */}

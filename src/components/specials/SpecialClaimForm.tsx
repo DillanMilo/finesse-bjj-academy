@@ -67,7 +67,7 @@ function ClaimForm({ special, initialPlan, onClose }: { special: Special; initia
     <button type="button" onClick={onClose} className="mt-6 bg-black px-6 py-3 font-headline text-xl tracking-wider hover:bg-[#1a1a1a]">DONE</button>
   </div>;
 
-  return <form onSubmit={handleSubmit} className="relative p-6 sm:p-7 md:p-10"><HoneypotField />
+  return <form onSubmit={handleSubmit} data-form-type="special" className="relative p-6 sm:p-7 md:p-10"><HoneypotField />
     <p className="text-xs font-bold tracking-[.2em]">{special.name.toUpperCase()}</p>
     <h2 className="mt-4 text-balance font-headline text-5xl leading-none md:text-6xl">CLAIM YOUR SPOT.</h2>
     <p className="mt-3 text-white/90">Tell us who you are and which package you want. We’ll email you a confirmation, and someone from the team will be in touch shortly.</p>

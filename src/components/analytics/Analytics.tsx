@@ -3,7 +3,7 @@
 import Script from "next/script";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { GA_ID, ANALYTICS_CONSENT_KEY, ANALYTICS_CONSENT_EVENT, analyticsAllowed, trackEvent, visitorRequiresOptIn } from "@/lib/analytics";
+import { GA_ID, ANALYTICS_CONSENT_KEY, ANALYTICS_CONSENT_EVENT, FORM_TYPES, analyticsAllowed, trackEvent, visitorRequiresOptIn, type FormType } from "@/lib/analytics";
 
 function snapshot() {
   try { return localStorage.getItem(ANALYTICS_CONSENT_KEY); } catch { return null; }
@@ -56,9 +56,22 @@ export default function Analytics({ production }: { production: boolean }) {
       const href = link?.getAttribute("href") ?? "";
       if (href.startsWith("tel:")) trackEvent("contact_click", { contact_method: "phone" });
       if (href.startsWith("mailto:")) trackEvent("contact_click", { contact_method: "email" });
+      // Clicks on the special's bar or home page card (data-special-link="bar" | "card").
+      const location = link?.getAttribute("data-special-link");
+      if (location === "bar" || location === "card") trackEvent("special_click", { link_location: location });
+    };
+    // The first time someone starts typing or choosing in a form, once per form per page (data-form-type on the <form>).
+    const begun = new WeakSet<Element>();
+    const focus = (event: FocusEvent) => {
+      const form = event.target instanceof Element ? event.target.closest("form[data-form-type]") : null;
+      const formType = form?.getAttribute("data-form-type") as FormType | null | undefined;
+      if (!form || !formType || !FORM_TYPES.includes(formType) || begun.has(form)) return;
+      begun.add(form);
+      trackEvent("form_begin", { form_type: formType });
     };
     document.addEventListener("click", click);
-    return () => document.removeEventListener("click", click);
+    document.addEventListener("focusin", focus);
+    return () => { document.removeEventListener("click", click); document.removeEventListener("focusin", focus); };
   }, [enabled]);
   function initialize() {
     if (initialized.current) return;

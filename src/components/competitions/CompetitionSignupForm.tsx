@@ -98,7 +98,7 @@ export default function CompetitionSignupForm({ events }: { events: SheetEvent[]
   };
   const screen = screens[step];
   return <Card>
-    <form onSubmit={handleSubmit} className="relative"><HoneypotField />
+    <form onSubmit={handleSubmit} data-form-type="competition" className="relative"><HoneypotField />
       <StepShell stepKey={step} index={index} total={steps.length} title={screen.title} hint={screen.hint} onBack={back}>{screen.body}</StepShell>
     </form>
   </Card>;

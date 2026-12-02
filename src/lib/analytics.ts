@@ -1,8 +1,11 @@
 export const GA_ID = "G-HZ491L13L8";
 export const ANALYTICS_CONSENT_KEY = "finesse-analytics-consent-v1";
 export const ANALYTICS_CONSENT_EVENT = "finesse-analytics-consent-change";
-type AnalyticsEvent = "generate_lead" | "team_support_rsvp" | "promotion_checkin" | "contact_click";
-type EventParams = { form_type?: "trial" | "enquiry" | "competition" | "promotion" | "special"; contact_method?: "phone" | "email" };
+type AnalyticsEvent = "generate_lead" | "team_support_rsvp" | "promotion_checkin" | "contact_click" | "form_begin" | "special_click";
+export type FormType = "trial" | "enquiry" | "competition" | "promotion" | "special";
+export const FORM_TYPES: readonly FormType[] = ["trial", "enquiry", "competition", "promotion", "special"];
+export type SpecialLinkLocation = "bar" | "card";
+type EventParams = { form_type?: FormType; contact_method?: "phone" | "email"; link_location?: SpecialLinkLocation };
 declare global {
   interface Window {
     dataLayer?: unknown[];

@@ -31,7 +31,7 @@ export default function SpecialCard() {
       <div>
         <p className="mb-3 text-xs font-bold tracking-[.25em] text-white/60">ENDS IN</p>
         <SpecialCountdown special={special} />
-        <Link href={`/${special.slug}`} className="mt-6 flex items-center justify-between bg-[#CC1122] px-7 py-4 font-headline text-xl tracking-wider shadow-[0_12px_40px_rgba(204,17,34,0.3)] hover:brightness-110">SEE THE DEALS <ArrowIcon /></Link>
+        <Link href={`/${special.slug}`} data-special-link="card" className="mt-6 flex items-center justify-between bg-[#CC1122] px-7 py-4 font-headline text-xl tracking-wider shadow-[0_12px_40px_rgba(204,17,34,0.3)] hover:brightness-110">SEE THE DEALS <ArrowIcon /></Link>
       </div>
     </motion.div>
   </section>;
