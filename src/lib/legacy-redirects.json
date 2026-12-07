@@ -23,5 +23,120 @@
     "source": "/2023/05/discover-the-power-of-jiu-jitsu-building-physical-and-mental-strength-for-beginners",
     "destination": "/uncategorized/discover-the-power-of-jiu-jitsu-building-physical-and-mental-strength-for-beginners",
     "permanent": true
+  },
+  {
+    "source": "/:year(\\d{4})/:month(\\d{2})/:slug",
+    "destination": "/uncategorized/:slug",
+    "permanent": true
+  },
+  {
+    "source": "/about-us",
+    "destination": "/about",
+    "permanent": true
+  },
+  {
+    "source": "/about-us-2",
+    "destination": "/about",
+    "permanent": true
+  },
+  {
+    "source": "/our-culture",
+    "destination": "/about",
+    "permanent": true
+  },
+  {
+    "source": "/our-history",
+    "destination": "/about",
+    "permanent": true
+  },
+  {
+    "source": "/adults-program",
+    "destination": "/programs/adult-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/after-school-program",
+    "destination": "/programs/kids-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/martial-arts-mentorship-program",
+    "destination": "/programs/kids-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/get-connected",
+    "destination": "/contact",
+    "permanent": true
+  },
+  {
+    "source": "/privacy-policy",
+    "destination": "/privacy",
+    "permanent": true
+  },
+  {
+    "source": "/category/:cat",
+    "destination": "/news/archive",
+    "permanent": true
+  },
+  {
+    "source": "/category/:cat/page/:n",
+    "destination": "/news/archive",
+    "permanent": true
+  },
+  {
+    "source": "/author/:name",
+    "destination": "/news/archive",
+    "permanent": true
+  },
+  {
+    "source": "/author/:name/page/:n",
+    "destination": "/news/archive",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_class/adult-bjj",
+    "destination": "/programs/adult-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_class/adults-advanced-bjj",
+    "destination": "/programs/adult-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_class/adults-beginners-bjj",
+    "destination": "/programs/adult-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_class/no-gi-bjjall-levels",
+    "destination": "/programs/adult-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_class/no-gi-competition-training",
+    "destination": "/programs/adult-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_class/kids-bjj",
+    "destination": "/programs/kids-bjj",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_class/open-mat",
+    "destination": "/schedule",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_instructor/:name",
+    "destination": "/about",
+    "permanent": true
+  },
+  {
+    "source": "/wcs3_location/:slug",
+    "destination": "/contact",
+    "permanent": true
   }
 ]
