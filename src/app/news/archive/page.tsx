@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { indexableLegacyPosts } from "@/lib/legacy-posts";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_NAME } from "@/lib/seo";
 import { formatPostDate } from "@/lib/posts";
-export const metadata = pageMetadata("/news/archive", "Article Archive", "Earlier articles and academy updates from Finesse BJJ. Visit the current schedule and contact pages for today's training information.");
+// The news layout's title resets the brand template, so add the suffix here.
+export const metadata = { ...pageMetadata("/news/archive", "Jiu-Jitsu Article Archive", "Earlier articles and academy updates from Finesse BJJ. Visit the current schedule and contact pages for today's training information."), title: { absolute: `Jiu-Jitsu Article Archive | ${SITE_NAME}` } };
 export default function ArticleArchive() {
   return <main className="min-h-screen bg-[#0A0A0A] px-4 pb-24 pt-32 sm:px-6"><section className="mx-auto max-w-3xl">
     <Link href="/news" className="font-headline text-sm text-[#CC1122]">LATEST ACADEMY NEWS</Link>

@@ -17,7 +17,9 @@ export async function generateMetadata({ params }: Props) {
   const post = getLegacyPost(legacyCategory, slug);
   if (!post) return {};
   const metadata = pageMetadata(post.path, post.title, post.description);
-  return { ...metadata, openGraph: { ...metadata.openGraph, type: "article", publishedTime: post.published, modifiedTime: post.modified } };
+  // Long titles drop the brand suffix so search results don't cut them off.
+  const title = `${post.title} | ${SITE_NAME}`.length > 60 ? { absolute: post.title } : post.title;
+  return { ...metadata, title, openGraph: { ...metadata.openGraph, type: "article", publishedTime: post.published, modifiedTime: post.modified } };
 }
 const safeTags = new Set(["p", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "table", "thead", "tbody", "tr", "th", "td", "strong", "b", "em", "i", "br"]);
 function Content({ nodes }: { nodes: (ArchiveNode | string)[] }) {
