@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const createLoader = require('./load-typescript.cjs');
 const TEST_NOW = Date.parse('2026-10-29T18:00:00Z');
 function setup(options = {}) {
@@ -41,19 +42,23 @@ test('all form types route correctly, escape HTML, and acknowledge only after th
     if (kind !== 'enquiry') assert.deepEqual(f.sends[start + 1].to, [`${kind}@example.test`]);
   }
 });
-test('duplicate free trials never send twice; shared lock uses a hash', async () => {
+test('a family can request two trials with the same contact details and an existing trial lock', async () => {
   const f = setup();
-  assert.equal((await f.request({ kind: 'trial' })).status, 200);
-  assert.equal((await f.request({ kind: 'trial', email: 'VISITOR@example.test' })).status, 409);
-  assert.equal(f.sends.length, 2);
-  assert.ok([...f.store.keys()].some(k => /^trial:[a-f0-9]{64}$/.test(k)));
-  assert.ok(![...f.store.keys()].some(k => k.includes('@')));
+  const email = 'family@example.test';
+  const legacyKey = `trial:${createHash('sha256').update(email).digest('hex')}`;
+  f.store.set(legacyKey, 1);
+  const trial = { kind: 'trial', email, trialClass: 'Mon 5 PM' };
+  const headers = { 'x-forwarded-for': '192.0.2.80' };
+  assert.equal((await f.request(trial, headers)).status, 200);
+  assert.equal((await f.request(trial, headers)).status, 200);
+  assert.deepEqual(f.sends.map(send => send.to[0]), ['academy@example.test', email, 'academy@example.test', email]);
+  assert.deepEqual([...f.store.keys()].filter(key => key.startsWith('trial:')), [legacyKey]);
 });
-test('provider failure releases trial lock for retry; confirmation failure preserves success', async () => {
+test('academy email failure allows a retry and confirmation failure preserves success', async () => {
   const f = setup({ resendFailure: n => n === 1 || n === 3 });
   assert.equal((await f.request({ kind: 'trial' })).status, 502);
   assert.equal((await f.request({ kind: 'trial' })).status, 200);
-  assert.equal((await f.request({ kind: 'trial' })).status, 409);
+  assert.equal(f.sends.length, 3);
 });
 test('validation, same-origin, timing, token and honeypot guards block sends', async () => {
   const cases = [ [{ email: 'invalid' }, {}, 400], [{ startedAt: TEST_NOW }, {}, 400], [{ turnstileToken: '' }, {}, 400], [{ turnstileToken: 'bad' }, {}, 400], [{}, { origin: 'https://attacker.example' }, 403], [{ kind: 'support' }, {}, 400], [{ message: 'x'.repeat(21000) }, {}, 413], [{ website: 'bot.example' }, {}, 200] ];
@@ -62,9 +67,13 @@ test('validation, same-origin, timing, token and honeypot guards block sends', a
   }
 });
 test('rate limiting and missing configuration do not report success', async () => {
-  const f = setup();
-  for (let n = 0; n < 5; n++) assert.equal((await f.request({}, { 'x-forwarded-for': '192.0.2.80' })).status, 200);
-  assert.equal((await f.request({}, { 'x-forwarded-for': '192.0.2.80' })).status, 429);
+  const headers = { 'x-forwarded-for': '192.0.2.80' };
+  for (const env of [{}, { UPSTASH_REDIS_REST_URL: '' }]) {
+    const f = setup({ env });
+    for (let n = 0; n < 10; n++) assert.equal((await f.request({}, headers)).status, 200);
+    assert.equal((await f.request({}, headers)).status, 429);
+    assert.equal(f.sends.length, 10);
+  }
   const missing = setup({ env: { RESEND_API_KEY: '' } });
   assert.equal((await missing.request()).status, 503);
   assert.equal(missing.sends.length, 0);

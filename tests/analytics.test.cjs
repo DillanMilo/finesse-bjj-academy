@@ -21,7 +21,7 @@ test('lead tracking happens only after successful requests, with categorical dat
   assert.ok(!JSON.stringify(events).includes('private@example.test'));
   assert.ok(!JSON.stringify(events).includes('555555'));
 });
-test('failed and duplicate submissions do not create conversions', async () => {
+test('unsuccessful submissions do not create conversions', async () => {
   for (const status of [409, 502, 503]) {
     const events = [];
     const { load } = createLoader({ window: { location: { hostname: 'finessebjj.com' }, gtag: (...args) => events.push(args), dispatchEvent() {} }, localStorage: { getItem: () => 'granted', setItem() {} }, Event, fetch: async () => Response.json({}, { status }) });

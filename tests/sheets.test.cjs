@@ -73,7 +73,11 @@ test('script errors and rate limits do not report success', async () => {
   for (const reply of [() => Response.json({ ok: false, error: 'unauthorized' }), () => new Response('<html>Sign in</html>'), () => { throw new Error('timeout'); }]) {
     assert.equal((await setup('promotion', { reply }).request()).status, 502);
   }
-  const f = setup('competition');
-  for (let n = 0; n < 5; n++) assert.equal((await f.request({}, { 'x-forwarded-for': '192.0.2.80' })).status, 200);
-  assert.equal((await f.request({}, { 'x-forwarded-for': '192.0.2.80' })).status, 429);
+  const headers = { 'x-forwarded-for': '192.0.2.80' };
+  for (const which of Object.keys(ROUTES)) {
+    const f = setup(which);
+    for (let n = 0; n < 30; n++) assert.equal((await f.request({}, headers)).status, 200);
+    assert.equal((await f.request({}, headers)).status, 429);
+    assert.equal(f.posts.length, 30);
+  }
 });

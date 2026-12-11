@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { CONTACT } from "@/lib/constants";
 import { HONEYPOT_FIELD } from "@/lib/contact-form";
 import { academyNotificationEmail, specialConfirmationEmail, trialConfirmationEmail, type EmailContent } from "@/lib/emails";
@@ -18,10 +17,9 @@ const EXPERIENCE_LABELS: Record<string, string> = {
   "brown-black": "Brown / black belt",
 };
 
-const RATE_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const;
+const RATE_LIMIT = { max: 10, windowMs: 10 * 60_000 } as const;
 const DAILY_SEND_CAP = 60;
 const SHARED_DAILY_SEND_CAP = 90;
-const TRIAL_LOCK_SECONDS = 365 * 24 * 60 * 60;
 const UPSTASH_TIMEOUT_MS = 2_000;
 const MIN_FILL_MS = 2_000;
 const MAX_FORM_AGE_MS = 24 * 60 * 60_000;
@@ -105,13 +103,6 @@ async function reserveDailySendShared(now: number) {
   if (replies[0] <= SHARED_DAILY_SEND_CAP) return true;
   console.error(`[api/contact] Shared daily send cap of ${SHARED_DAILY_SEND_CAP} reached.`);
   return false;
-}
-
-/** Once-per-email trial lock. "taken" means this email already has one; "skipped" means no store (or it failed). */
-async function claimTrialLock(key: string): Promise<"claimed" | "taken" | "skipped"> {
-  const replies = await upstash([["SET", key, "1", "NX", "EX", TRIAL_LOCK_SECONDS]]);
-  if (!replies) return "skipped";
-  return replies[0] === "OK" ? "claimed" : "taken";
 }
 
 /**
@@ -254,16 +245,7 @@ export async function POST(request: Request) {
     return fail(503, FAILURE_MESSAGE);
   }
 
-  // Trial lock before the daily cap so a repeat email doesn't use up a send. Released if nothing gets sent.
-  const trialKey = kind === "trial" ? `trial:${createHash("sha256").update(fields.email.toLowerCase()).digest("hex")}` : "";
-  const trialLock = trialKey ? await claimTrialLock(trialKey) : "skipped";
-  if (trialLock === "taken") return fail(409, "A free trial was already requested with this email.");
-  const releaseTrialLock = async () => {
-    if (trialLock === "claimed") await upstash([["DEL", trialKey]]);
-  };
-
   if (!(await reserveDailySendShared(now))) {
-    await releaseTrialLock();
     return fail(503, FAILURE_MESSAGE);
   }
 
@@ -287,7 +269,6 @@ export async function POST(request: Request) {
   });
 
   if (!(await sendEmail(apiKey, { from, to, replyTo: fields.email, subject, html, text }))) {
-    await releaseTrialLock();
     return fail(502, FAILURE_MESSAGE);
   }
 

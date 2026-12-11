@@ -4,8 +4,8 @@ import HoneypotField from "@/components/ui/HoneypotField";
 import TurnstileWidget, { type TurnstileHandle } from "@/components/ui/TurnstileWidget";
 import { FormEvent, useRef, useState } from "react";
 import { schedule } from "@/lib/schedule";
-import { FORM_FAILURE_MESSAGE, HONEYPOT_FIELD, sendContactForm, TRIAL_ALREADY_REQUESTED_MESSAGE, type FormStatus } from "@/lib/contact-form";
-import { useFormStartedAt, useTrialRequested } from "@/lib/use-contact-form";
+import { FORM_FAILURE_MESSAGE, HONEYPOT_FIELD, sendContactForm, type FormStatus } from "@/lib/contact-form";
+import { useFormStartedAt } from "@/lib/use-contact-form";
 // Trial-friendly classes for every age: beginner, all-levels and fundamentals classes. Advanced and competition classes are left out.
 const TRIAL_FRIENDLY = /Beginners welcome|All Levels|Fundamentals/;
 function startTime(range: string) {
@@ -25,7 +25,6 @@ export default function TrialSessionForm({ idPrefix = "trial", defaultAudience =
   const [selection, setSelection] = useState(trialSlots.find(slot => slot.audience === defaultAudience)!.label);
   const [status, setStatus] = useState<FormStatus>("idle");
   const [sentSelection, setSentSelection] = useState("");
-  const trialRequested = useTrialRequested();
   const startedAt = useFormStartedAt();
   const turnstile = useRef<TurnstileHandle>(null);
   const slots = trialSlots.filter(slot => slot.audience === audience);
@@ -47,7 +46,6 @@ export default function TrialSessionForm({ idPrefix = "trial", defaultAudience =
     if (result === "sent") { setSentSelection(selection); form.reset(); }
     setStatus(result);
   }
-  if ((trialRequested && status !== "sent") || status === "duplicate") return <div className="relative bg-black/30 border border-white/10 p-6 md:p-8"><p role="status" className="border-l-2 border-[#CC1122] pl-4 text-sm">{TRIAL_ALREADY_REQUESTED_MESSAGE}</p></div>;
   return <form onSubmit={handleSubmit} data-form-type="trial" className="@container relative bg-black/30 border border-white/10 p-5 sm:p-6 md:p-8"><HoneypotField />
     <fieldset><legend className={stepClass}><span className="text-[#CC1122]">01</span> WHO’S TRAINING?</legend>
       <div className="grid grid-cols-2 gap-2">{AUDIENCES.map(([value, label, note]) => <label key={value} className={`cursor-pointer border px-3 py-3 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white ${audience === value ? "border-[#CC1122] bg-[#CC1122] text-white" : "border-white/20 bg-[#201f1f] text-zinc-300 hover:border-[#CC1122]/60"}`}><input type="radio" name={`${idPrefix}-audience`} value={value} checked={audience === value} onChange={() => chooseAudience(value)} className="sr-only" /><span className="block font-headline text-lg sm:text-xl italic tracking-tight leading-none">{label}</span><span className={`block text-[11px] mt-1 ${audience === value ? "text-white/80" : "text-zinc-500"}`}>{note}</span></label>)}</div>

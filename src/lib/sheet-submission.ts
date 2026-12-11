@@ -6,10 +6,11 @@ export { isPhoneOrEmail };
 // Server side of the Google Sheets forms. Each route validates its own fields, then this posts one row
 // to a Google Apps Script web app (URL from env) that appends it to the sheet. No Google credentials
 // live here: the script runs as the sheet owner and checks FINESSE_SHEETS_SECRET.
-// Same-origin, rate limit, honeypot and timing checks match src/app/api/contact/route.ts.
+// Same-origin, honeypot and timing checks match src/app/api/contact/route.ts.
+// The higher per-IP limit accommodates shared gym Wi-Fi.
 
 const MAX_BODY_BYTES = 5_000;
-const RATE_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const;
+const RATE_LIMIT = { max: 30, windowMs: 10 * 60_000 } as const;
 const MIN_FILL_MS = 2_000;
 const MAX_FORM_AGE_MS = 24 * 60 * 60_000;
 const SCRIPT_TIMEOUT_MS = 10_000;
