@@ -7,7 +7,7 @@ import { useOpenLeadForm } from "@/lib/lead-form-context";
 
 const stats = [
   { end: 15, suffix: "+", label: "YEARS EXPERIENCE" },
-  { end: 4, suffix: "", label: "BLACK BELT INSTRUCTORS" },
+  { end: 3, suffix: "", label: "BLACK BELT INSTRUCTORS" },
   { end: 200, suffix: "+", label: "ACTIVE MEMBERS" },
 ];
 

@@ -21,7 +21,7 @@ export const staticPages = [
   ["/schedule", "Class Schedule, Spring, TX", "Find adult and kids BJJ, wrestling, and striking class times at Finesse BJJ Academy in Spring, TX. Request a free trial with the team."],
   ["/contact", "Contact and Directions", "Visit Finesse BJJ Academy at 18300 Strack Dr, Suite 300, Spring, TX 77379. Call (346) 418-2999 or send an enquiry about training."],
   ["/news", "Academy News and Training Guides", "Read academy updates, competition news, and Brazilian Jiu-Jitsu training guides from Finesse BJJ Academy in Spring, TX."],
-  ["/competitions", "Competition Hub", "Explore upcoming competitions, support the team, and read event recaps with Finesse BJJ Academy."],
+  ["/competitions", "Competition Hub", "Explore upcoming competitions and support the team with Finesse BJJ Academy."],
   ["/programs/adult-bjj", "Adult BJJ Classes in Spring, TX", "Explore adult Brazilian Jiu-Jitsu at Finesse BJJ Academy in Spring, TX. Learn fundamentals, develop technique, and request a free trial."],
   ["/programs/kids-bjj", "Kids BJJ Classes in Spring, TX", "Discover kids Brazilian Jiu-Jitsu at Finesse BJJ Academy in Spring, TX. Explore classes, meet the team, and request a free trial."],
   ["/programs/wrestling", "Wrestling Classes in Spring, TX", "Develop takedowns, clinch work, and wrestling fundamentals at Finesse BJJ Academy in Spring, TX. Explore class times and request a trial."],
