@@ -1,6 +1,6 @@
 // Competitions the team is attending. Add new events here; check details on the organizer's page first.
 // Timing is automatic (Central Time): "upcoming" before the day, "today" on competition day, then the
-// event drops off the hub. It only comes back under Results & Recaps if you add a recap or results below.
+// event drops off the hub. Its own page stays live at /competitions/<slug>.
 import type { SheetEvent } from "@/lib/sheet-forms";
 
 export interface Competition {
