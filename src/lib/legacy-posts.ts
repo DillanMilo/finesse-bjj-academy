@@ -14,6 +14,8 @@ export interface LegacyPost {
   slug: string;
   category: string;
   title: string;
+  /** Shorter title for search results only; the <h1> always uses `title`. */
+  seoTitle?: string;
   description: string;
   published: string;
   modified: string;

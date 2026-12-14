@@ -43,6 +43,9 @@ const businessGraph = {
     { "@type": "SportsActivityLocation", "@id": `${SITE_URL}/#academy`, name: SITE_NAME, url: SITE_URL,
       telephone: CONTACT.phone, email: CONTACT.email, logo: `${SITE_URL}/logo.png`, image: `${SITE_URL}/finesse-share-logo.png`,
       address: { "@type": "PostalAddress", streetAddress: "18300 Strack Dr, Suite 300", addressLocality: "Spring", addressRegion: "TX", postalCode: "77379", addressCountry: "US" },
+      // The coordinates and map link already shown on /contact and in the enquiry emails.
+      geo: { "@type": "GeoCoordinates", latitude: 30.0799, longitude: -95.4431 },
+      hasMap: `https://maps.google.com/?q=${encodeURIComponent(CONTACT.address)}`,
       sameAs: ["https://www.instagram.com/finessejiujitsu/", "https://www.facebook.com/finessebjj", "https://www.youtube.com/@finessejiujitsuTX"] },
     { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, publisher: { "@id": `${SITE_URL}/#academy` }, inLanguage: "en-US" },
   ],
