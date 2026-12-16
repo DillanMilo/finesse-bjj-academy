@@ -143,7 +143,7 @@ export default function Navbar({ onOpenLeadForm }: NavbarProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             id="mobile-navigation"
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 overflow-y-auto py-20 bg-black/95 backdrop-blur-lg lg:hidden"
+            className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col items-center justify-center-safe gap-6 [@media(max-height:760px)]:gap-2 overflow-y-auto overscroll-contain pt-4 pb-10 bg-black/95 backdrop-blur-lg lg:hidden"
           >
             {NAV_LINKS.map((link, i) => (
               <motion.div
@@ -170,7 +170,7 @@ export default function Navbar({ onOpenLeadForm }: NavbarProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25 }}
-              className="-skew-x-12 bg-[#CC1122] px-8 py-3 mt-4 transition-all hover:brightness-110"
+              className="shrink-0 -skew-x-12 bg-[#CC1122] px-8 py-3 mt-4 transition-all hover:brightness-110"
             >
               <span className="skew-x-12 inline-block font-headline text-lg tracking-wider text-white">
                 FREE TRIAL
