@@ -1,5 +1,5 @@
-// Membership specials (e.g. Black Friday). While one is running, a slim bar shows above the navbar on every page
-// (SpecialBar), the home page shows a card (SpecialCard), and /<slug> has the full offer.
+// Current offers appear below the navbar and in the homepage banner.
+// Membership packages also have a detail page and a claim form.
 // Everything disappears by itself once `endsAt` passes. Add the next special here.
 
 export interface SpecialPlan {
@@ -20,7 +20,7 @@ export interface SpecialGroup {
   plans: SpecialPlan[];
 }
 
-export interface Special {
+interface Offer {
   slug: string;
   name: string;
   /** For tight spaces like the bar on phones, e.g. "Black Friday". */
@@ -33,6 +33,9 @@ export interface Special {
   endsAt: string;
   /** Display date of the last day. */
   lastDay: string;
+}
+
+export interface Special extends Offer {
   groups: SpecialGroup[];
 }
 
@@ -64,9 +67,23 @@ export const specials: Special[] = [
   },
 ];
 
+// Registration is waived when joining. This offer has no prepaid plans to claim.
+export const januarySpecial = {
+  slug: "january-special",
+  name: "January Special",
+  shortName: "January",
+  when: "January 1–31, 2027",
+  startsAt: "2027-01-01T00:00:00-06:00",
+  endsAt: "2027-02-01T00:00:00-06:00",
+  lastDay: "Sunday, January 31",
+} as const satisfies Offer;
+
+export type BannerOffer = Special | typeof januarySpecial;
+const offers: BannerOffer[] = [...specials, januarySpecial];
+
 /** The special running right now, if any. */
 export function activeSpecial(now = Date.now()) {
-  return specials.find(special => Date.parse(special.startsAt) <= now && now < Date.parse(special.endsAt));
+  return offers.find(special => Date.parse(special.startsAt) <= now && now < Date.parse(special.endsAt));
 }
 
 /** "$1,839.20", or "$5,997" for whole dollars. */
@@ -110,6 +127,7 @@ export function specialPlans(special: Special) {
 /** The plan a key points to, only while its special is running. */
 export function findActivePlan(key: string, now = Date.now()) {
   const special = activeSpecial(now);
-  const match = special && specialPlans(special).find(item => item.key === key);
-  return special && match ? { special, ...match } : null;
+  if (!special || !("groups" in special)) return null;
+  const match = specialPlans(special).find(item => item.key === key);
+  return match ? { special, ...match } : null;
 }

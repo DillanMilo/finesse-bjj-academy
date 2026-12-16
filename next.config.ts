@@ -13,6 +13,7 @@ export default function nextConfig(phase: string): NextConfig {
     async redirects() {
       return [
         ...legacyRedirects,
+        { source: "/programs/striking", destination: "/programs/muay-thai", permanent: true },
         { source: "/contact-us", destination: "/contact", permanent: true },
         { source: "/adults-brazilian-jiu-jitsu-spring", destination: "/programs/adult-bjj", permanent: true },
         { source: "/kids-brazilian-jiu-jitsu-spring", destination: "/programs/kids-bjj", permanent: true },

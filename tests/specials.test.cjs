@@ -25,3 +25,11 @@ test('time left label', () => {
   assert.equal(timeLeftLabel(blackFriday, at('2026-11-29T10:00:00-06:00')), 'Ends tomorrow');
   assert.equal(timeLeftLabel(blackFriday, at('2026-11-30T10:00:00-06:00')), 'Ends tonight');
 });
+test('January registration is waived for the full Central Time month, with no prepaid plans', () => {
+  const { findActivePlan } = load('src/lib/specials.ts');
+  assert.equal(activeSpecial(at('2027-01-01T05:59:59.999Z')), undefined);
+  assert.equal(activeSpecial(at('2027-01-01T06:00:00Z')).slug, 'january-special');
+  assert.equal(activeSpecial(at('2027-02-01T05:59:59.999Z')).slug, 'january-special');
+  assert.equal(activeSpecial(at('2027-02-01T06:00:00Z')), undefined);
+  assert.equal(findActivePlan('black-friday:jiu-jitsu-lifetime', at('2027-01-15T14:00:00Z')), null);
+});

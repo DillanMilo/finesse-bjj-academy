@@ -9,10 +9,11 @@ interface LeadPopupProps {
   onClose: () => void;
   /** Which class list the picker opens on. */
   audience?: Audience;
+  preferredClass?: string;
 }
 
 /** The one free trial pop-up: navbar, footer, page buttons and the timed prompt all open this. */
-export default function LeadPopup({ isOpen, onClose, audience }: LeadPopupProps) {
+export default function LeadPopup({ isOpen, onClose, audience, preferredClass }: LeadPopupProps) {
   const handleClose = onClose;
 
   // Prevent body scroll when modal is open
@@ -82,7 +83,7 @@ export default function LeadPopup({ isOpen, onClose, audience }: LeadPopupProps)
               Kids, teens &amp; adults welcome. Pick a beginner-friendly class.
             </p>
 
-            <TrialSessionForm idPrefix="trial-popup" defaultAudience={audience} />
+            <TrialSessionForm idPrefix="trial-popup" defaultAudience={audience} preferredClass={preferredClass} />
             <p className="text-zinc-500 text-sm text-center mt-5">
               No commitment. No pressure. Take your first step on the mats.
             </p>

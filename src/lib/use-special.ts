@@ -1,10 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { activeSpecial, specials } from "@/lib/specials";
+import { activeSpecial, januarySpecial } from "@/lib/specials";
 
 // Specials are checked in the browser (not at build time), so a cached page never shows one that has ended.
-// Both hooks return null during the server render and the first paint.
+// The local preview build can show January before launch without changing form eligibility.
 
 function tick(intervalMs: number) {
   return (onChange: () => void) => {
@@ -20,8 +20,9 @@ export function useNowSeconds() {
   return useSyncExternalStore(everySecond, () => Math.floor(Date.now() / 1000), () => null);
 }
 
-/** The special running right now (rechecked every minute), or null. */
+const preview = process.env.NEXT_PUBLIC_PREVIEW_SPECIAL === januarySpecial.slug ? januarySpecial : null;
+
+/** Offer objects are stable references. Recheck the date on the client, even for cached pages. */
 export function useActiveSpecial() {
-  const slug = useSyncExternalStore(everyMinute, () => activeSpecial()?.slug ?? "", () => "");
-  return specials.find(special => special.slug === slug) ?? null;
+  return useSyncExternalStore(everyMinute, () => preview ?? activeSpecial() ?? null, () => preview);
 }

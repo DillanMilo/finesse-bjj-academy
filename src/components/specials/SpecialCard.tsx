@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import ArrowIcon from "@/components/ui/ArrowIcon";
+import JanuaryBanner from "./JanuaryBanner";
 import SpecialCountdown from "@/components/specials/SpecialCountdown";
 import { formatPrice } from "@/lib/specials";
 import { useActiveSpecial } from "@/lib/use-special";
@@ -13,6 +14,7 @@ export default function SpecialCard() {
   const special = useActiveSpecial();
   const reduceMotion = useReducedMotion();
   if (!special) return null;
+  if (!("groups" in special)) return <JanuaryBanner special={special} />;
   const highlights = special.groups.flatMap(group => group.plans.map(plan => ({ label: `${group.program} · ${plan.term}`, price: formatPrice(plan.price), featured: plan.featured })));
   return <section aria-label={special.name} className="relative isolate overflow-hidden border-y border-[#CC1122]/40 bg-[#0A0A0A] px-6 py-14 text-white md:py-20">
     <div aria-hidden="true" className="absolute -left-32 top-1/2 -z-10 h-96 w-96 -translate-y-1/2 rounded-full bg-[#CC1122]/30 blur-[110px]" />

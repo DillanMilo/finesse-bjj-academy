@@ -2,6 +2,7 @@
 
 import DnaHelix from "@/components/motion/DnaHelix";
 import PhotoCarousel from "@/components/motion/PhotoCarousel";
+import { muayThaiDays, muayThaiHours } from "@/lib/schedule";
 import { adultPhotos } from "@/lib/adult-photos";
 import ParallaxPhoto from "@/components/motion/ParallaxPhoto";
 import { useRef } from "react";
@@ -49,13 +50,13 @@ const programs = [
     href: "/programs/wrestling",
   },
   {
-    badge: "COMBAT STRIKING",
-    title: "STRIKING",
+    badge: "ALL LEVELS",
+    title: "MUAY THAI",
     image: "/photos/striking-training.webp",
     alt: "An athlete practicing a kick on a heavy bag",
     description:
-      "Develop effective stand-up skills. Learn proper technique in kickboxing and striking fundamentals to complement your grappling game.",
-    href: "/programs/striking",
+      `Build balance, timing and confidence on your feet. ${muayThaiDays}, ${muayThaiHours} CT.`,
+    href: "/programs/muay-thai",
   },
   {
     badge: "ONE-ON-ONE",
@@ -117,7 +118,7 @@ function ProgramCard({
           <PhotoCarousel photos={rotatingPhotos[program.title]} label={`${program.title} training photos`} className="h-56 w-full mb-6" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
         ) : program.title === "PERSONALIZED OPTIONS" ? (
           <div className="h-56 mb-6 flex items-center border border-[#CC1122]/20 bg-[#1A1014]/40"><DnaHelix /></div>
-        ) : program.title === "STRIKING" ? (
+        ) : program.title === "MUAY THAI" ? (
           <div className="h-56 mb-6 bg-gradient-to-r from-[#1A1014] via-black to-[#1A1014] border border-[#CC1122]/20">
             <ParallaxPhoto src={program.image} alt={program.alt} className="h-full w-28 mx-auto" sizes="112px" />
           </div>

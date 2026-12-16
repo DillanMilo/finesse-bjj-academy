@@ -4,7 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
 import {
   schedule,
-  getCurrentClass,
+  getCurrentClasses,
   getNextClass,
 } from "@/lib/schedule";
 
@@ -17,7 +17,7 @@ interface DisplayClass {
 }
 
 function buildDisplayClasses(): DisplayClass[] {
-  const current = getCurrentClass();
+  const live = getCurrentClasses();
   const next = getNextClass();
 
   // Gather today's remaining classes + upcoming from other days (up to 5 total)
@@ -29,8 +29,7 @@ function buildDisplayClasses(): DisplayClass[] {
 
   const items: DisplayClass[] = [];
 
-  // If a class is currently in session, add it first as featured
-  if (current) {
+  for (const current of live) {
     items.push({
       label: "CURRENTLY TRAINING",
       title: current.classSlot.title.toUpperCase(),
@@ -50,13 +49,7 @@ function buildDisplayClasses(): DisplayClass[] {
       if (items.length >= 5) break;
       if (!cls.startTimeConfirmed) continue;
 
-      // Skip the currently active class (already added)
-      if (
-        current &&
-        current.dayIndex === checkDay &&
-        current.classSlot.time === cls.time
-      )
-        continue;
+      if (offset === 0 && live.some(current => current.classSlot === cls)) continue;
 
       // Start-only sessions cannot be labeled live without a confirmed end time.
       if (offset === 0 && !cls.endTimeConfirmed) {
@@ -74,7 +67,7 @@ function buildDisplayClasses(): DisplayClass[] {
       }
 
       const isNext =
-        !current &&
+        live.length === 0 &&
         next &&
         next.dayIndex === checkDay &&
         next.classSlot.time === cls.time;

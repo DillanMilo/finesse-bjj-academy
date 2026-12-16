@@ -17,6 +17,12 @@ export interface DaySchedule {
 // Updated from the September 9 schedule notes and Luis’s September 30 screenshot clarifications.
 // Dillan confirmed client approval of the listed timetable on October 29, 2026.
 // Start-only entries still have no invented end time. See docs/schedule-audit-2026-09-10.md for historical sources.
+// December 2026 update for the two all-levels sessions. Saturday Kids Striking is separate.
+export const muayThai: ClassSlot = {
+  time: "18:45 – 19:45", title: "Muay Thai", subtitle: "All Levels",
+  startTimeConfirmed: true, endTimeConfirmed: true,
+};
+
 export const schedule: DaySchedule[] = [
   {
     day: "MON",
@@ -27,7 +33,7 @@ export const schedule: DaySchedule[] = [
       { time: "16:45", title: "Kids 6–7 Gi", subtitle: "Ages 6–7 · Advanced", startTimeConfirmed: true, timingNote: "Contact the academy for this session’s end time." },
       { time: "17:30 – 18:30", title: "Kids 8–14 Gi", subtitle: "Ages 8–14 · Beginners welcome", startTimeConfirmed: true, endTimeConfirmed: true },
       { time: "18:30 – 20:00", title: "Adults Gi", subtitle: "All Levels", startTimeConfirmed: true, endTimeConfirmed: true },
-      { time: "19:00", title: "Striking", subtitle: "All Levels", startTimeConfirmed: true, timingNote: "Contact the academy for this session’s end time." },
+      muayThai,
     ],
   },
   {
@@ -50,6 +56,7 @@ export const schedule: DaySchedule[] = [
       { time: "16:45", title: "Kids 6–7 NoGi", subtitle: "Ages 6–7 · Advanced", startTimeConfirmed: true, timingNote: "Contact the academy for this session’s end time." },
       { time: "17:30 – 18:30", title: "Kids 8–14 NoGi", subtitle: "Ages 8–14 · Beginners welcome", startTimeConfirmed: true, endTimeConfirmed: true },
       { time: "18:30 – 20:00", title: "Adults NoGi", subtitle: "All Levels", startTimeConfirmed: true, endTimeConfirmed: true },
+      muayThai,
     ],
   },
   {
@@ -71,7 +78,6 @@ export const schedule: DaySchedule[] = [
       { time: "10:00 – 11:00", title: "Women’s NoGi", subtitle: "Fundamentals", startTimeConfirmed: true, endTimeConfirmed: true },
       { time: "17:30 – 18:30", title: "Kids 8–14 Gi", subtitle: "Ages 8–14 · Beginners welcome", startTimeConfirmed: true, endTimeConfirmed: true },
       { time: "18:30 – 20:00", title: "Adults Gi", subtitle: "All Levels", startTimeConfirmed: true, endTimeConfirmed: true },
-      { time: "19:00", title: "Striking", subtitle: "All Levels", startTimeConfirmed: true, timingNote: "Contact the academy for this session’s end time." },
     ],
   },
   {
@@ -89,6 +95,17 @@ export const schedule: DaySchedule[] = [
     rest: true,
   },
 ];
+
+const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const muayThaiDays = schedule.filter(day => day.classes.includes(muayThai))
+  .map(day => weekdays[day.dayIndex] + "s").join(" & ");
+
+export function formatClassTime(time: string) {
+  const [hour, minutes] = time.split(":");
+  return `${Number(hour) % 12 || 12}:${minutes} ${Number(hour) < 12 ? "AM" : "PM"}`;
+}
+
+export const muayThaiHours = muayThai.time.split(" – ").map(formatClassTime).join(" – ");
 
 /** Parse "06:00" into total minutes from midnight */
 function parseTime(t: string): number {
@@ -115,24 +132,21 @@ export interface ActiveClassInfo {
   classSlot: ClassSlot;
 }
 
-/** Find the class currently in session (Central Time), or null */
-export function getCurrentClass(): ActiveClassInfo | null {
+/** More than one class can be running, e.g. BJJ and Muay Thai. */
+export function getCurrentClasses(): ActiveClassInfo[] {
   const now = getCentralTime();
-  const currentDay = now.getDay(); // 0=Sun
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const today = schedule.find(day => day.dayIndex === now.getDay());
+  if (!today || today.rest) return [];
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  return today.classes.filter(slot => {
+    if (!slot.startTimeConfirmed || !slot.endTimeConfirmed) return false;
+    const [start, end] = parseTimeRange(slot.time);
+    return minutes >= start && minutes < end;
+  }).map(classSlot => ({ dayIndex: today.dayIndex, day: today.day, classSlot }));
+}
 
-  const todaySchedule = schedule.find((d) => d.dayIndex === currentDay);
-  if (!todaySchedule || todaySchedule.rest) return null;
-
-  for (const cls of todaySchedule.classes) {
-    if (!cls.startTimeConfirmed || !cls.endTimeConfirmed) continue;
-    const [start, end] = parseTimeRange(cls.time);
-    if (currentMinutes >= start && currentMinutes < end) {
-      return { dayIndex: currentDay, day: todaySchedule.day, classSlot: cls };
-    }
-  }
-
-  return null;
+export function getCurrentClass(): ActiveClassInfo | null {
+  return getCurrentClasses()[0] ?? null;
 }
 
 /** Find the next upcoming class (Central Time) */

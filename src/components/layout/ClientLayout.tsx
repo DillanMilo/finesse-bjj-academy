@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { LeadFormProvider, TrialFormProvider } from "@/lib/lead-form-context";
+import { muayThai } from "@/lib/schedule";
 import { hasRequestedTrial } from "@/lib/contact-form";
 
 const LeadPopup = dynamic(() => import("../ui/LeadPopup"), { ssr: false });
@@ -17,7 +18,7 @@ const POPUP_SEEN_KEY = "finesse:consultation-seen";
 const VISIT_STARTED_KEY = "finesse:visit-started";
 const POPUP_DELAY_MS = 12000;
 // Pages about adult training open the trial picker on teen & adult classes; everything else starts on kids.
-const ADULT_PAGES = /adult|wrestling|striking|womens|personalized/;
+const ADULT_PAGES = /adult|wrestling|muay-thai|womens|personalized/;
 // Members-only forms: the free trial prompt would just get in the way there.
 const MEMBER_FORM_PAGES = /^\/(competitions\/sign-up|promotion-check-in)\/?$/;
 
@@ -85,7 +86,7 @@ export default function ClientLayout({
       <TrialNudge isOpen={isNudgeOpen && !isLeadPopupOpen} onAccept={openForm} onDismiss={() => setIsNudgeOpen(false)} audience={ADULT_PAGES.test(pathname) ? "adults" : "kids"} />
       {/* Belt promotion tab paused until the next promotion (see note at top of file).
       <PromotionBadge hidden={isNudgeOpen || isLeadPopupOpen || pathname === "/promotion-check-in"} /> */}
-      <LeadPopup isOpen={isLeadPopupOpen} onClose={closeLeadForm} audience={ADULT_PAGES.test(pathname) ? "adults" : "kids"} />
+      <LeadPopup preferredClass={pathname === "/programs/muay-thai" ? muayThai.title : undefined} isOpen={isLeadPopupOpen} onClose={closeLeadForm} audience={ADULT_PAGES.test(pathname) ? "adults" : "kids"} />
       </TrialFormProvider>
     </LeadFormProvider>
   );

@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import ArrowIcon from "@/components/ui/ArrowIcon";
-import { formatPrice, lowestPrice, timeLeftLabel, type Special } from "@/lib/specials";
+import { formatPrice, lowestPrice, timeLeftLabel, type BannerOffer, type Special } from "@/lib/specials";
 import { useActiveSpecial, useNowSeconds } from "@/lib/use-special";
 
 // Slim bar just below the navbar while a special is running (src/lib/specials.ts). Not a pop-up, so it doesn't
@@ -35,10 +35,10 @@ export function useSpecialBar() {
   return special && dismissed !== special.slug && pathname !== `/${special.slug}` ? special : null;
 }
 
-export default function SpecialBar({ special, tucked }: { special: Special | null; tucked: boolean }) {
+export default function SpecialBar({ special, tucked }: { special: BannerOffer | null; tucked: boolean }) {
   const reduceMotion = useReducedMotion();
   const now = useNowSeconds();
-  const timeLeft = special && now !== null ? timeLeftLabel(special, now * 1000).toUpperCase() : "";
+  const timeLeft = special && "groups" in special && now !== null ? timeLeftLabel(special, now * 1000).toUpperCase() : "";
   // Pages with little room under the navbar add this to their top padding: --special-bar-space.
   useEffect(() => {
     document.documentElement.style.setProperty("--special-bar-space", special ? `${SPECIAL_BAR_HEIGHT}px` : "0px");
@@ -58,16 +58,25 @@ export default function SpecialBar({ special, tucked }: { special: Special | nul
       {/* A light sweep every few seconds, so the bar catches the eye without blinking. */}
       {!reduceMotion && <motion.span aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
         initial={{ left: "-40%" }} animate={{ left: "140%" }} transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 4 }} />}
-      <Link href={`/${special.slug}`} data-special-link="bar" aria-label={`${special.name}: see the deals`} className="relative block h-full font-headline text-[15px] leading-none tracking-wider sm:text-base">
-        {/* Wide screens: the whole line, centered. */}
-        <span className="hidden h-full items-center justify-center gap-3 px-11 lg:flex"><BarLine special={special} timeLeft={timeLeft} /></span>
-        {/* Narrower screens: the same line as a ticker (two copies, so the loop is seamless). Static if motion is reduced. */}
-        {reduceMotion
-          ? <span className="flex h-full items-center justify-center gap-2 px-11 lg:hidden"><BarBadge special={special} />{timeLeft && <span>{timeLeft}</span>}<ArrowIcon direction="right" className="h-3 w-3" /></span>
-          : <motion.span aria-hidden="true" className="flex h-full w-max items-center lg:hidden" animate={{ x: ["0%", "-50%"] }} transition={{ duration: 18, ease: "linear", repeat: Infinity }}>
-            {[0, 1].map(copy => <span key={copy} className="flex shrink-0 items-center gap-3 pr-10"><BarLine special={special} timeLeft={timeLeft} /></span>)}
-          </motion.span>}
-      </Link>
+      {!("groups" in special) ? (
+        <Link href={`/#${special.slug}`} data-special-link="bar"
+          className="flex h-full items-center justify-center gap-2 pl-2 pr-10 font-headline text-base tracking-wider sm:gap-4 sm:pl-10 sm:text-lg">
+          <span className="-skew-x-12 bg-black px-2 py-0.5 text-sm"><span className="inline-block skew-x-12">JANUARY <span className="hidden min-[360px]:inline">SPECIAL</span></span></span>
+          $0 REGISTRATION FEE
+          <ArrowIcon direction="right" className="h-4 w-4" />
+        </Link>
+      ) : (
+        <Link href={`/${special.slug}`} data-special-link="bar" aria-label={`${special.name}: see the deals`} className="relative block h-full font-headline text-[15px] leading-none tracking-wider sm:text-base">
+          {/* Wide screens: the whole line, centered. */}
+          <span className="hidden h-full items-center justify-center gap-3 px-11 lg:flex"><BarLine special={special} timeLeft={timeLeft} /></span>
+          {/* Narrower screens: the same line as a ticker (two copies, so the loop is seamless). Static if motion is reduced. */}
+          {reduceMotion
+            ? <span className="flex h-full items-center justify-center gap-2 px-11 lg:hidden"><BarBadge special={special} />{timeLeft && <span>{timeLeft}</span>}<ArrowIcon direction="right" className="h-3 w-3" /></span>
+            : <motion.span aria-hidden="true" className="flex h-full w-max items-center lg:hidden" animate={{ x: ["0%", "-50%"] }} transition={{ duration: 18, ease: "linear", repeat: Infinity }}>
+              {[0, 1].map(copy => <span key={copy} className="flex shrink-0 items-center gap-3 pr-10"><BarLine special={special} timeLeft={timeLeft} /></span>)}
+            </motion.span>}
+        </Link>
+      )}
       <button type="button" onClick={() => dismiss(special.slug)} aria-label={`Hide the ${special.name} bar`}
         className="absolute right-0 top-0 z-20 flex h-10 w-12 items-center justify-end bg-gradient-to-l from-[#CC1122] from-60% to-transparent pr-3.5 text-white/85 hover:text-white">&#x2715;</button>
     </motion.div>}

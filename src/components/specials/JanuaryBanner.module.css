@@ -1,0 +1,102 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  scroll-margin-top: 4rem;
+  color: white;
+  background: #0a0a0a;
+  border-bottom: 3px solid #cc1122;
+}
+
+.photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(19rem, 85vw, 28rem);
+}
+
+.photo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(0deg, #0a0a0a, transparent 62%),
+    linear-gradient(115deg, #0a0a0a88, transparent 46%);
+}
+
+.ink {
+  position: absolute;
+  inset: 0;
+  background: #ed1426;
+  mix-blend-mode: multiply;
+  clip-path: polygon(0 0, 20% 0, 0 58%, 0 100%, 79% 100%, 100% 23%, 100% 100%, 0 100%);
+}
+
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#080808 1px, transparent 1.5px) 0 0 / 5px 5px;
+  mask-image: linear-gradient(110deg, black, transparent 24%, transparent 78%, black);
+}
+
+.content {
+  max-width: 80rem;
+  margin: auto;
+  padding: clamp(12rem, 55vw, 18rem) 7vw 2.75rem;
+}
+
+.label {
+  position: relative;
+  width: fit-content;
+  background: #cc1122;
+  padding: .38rem .9rem;
+  transform: skewX(-12deg);
+  font-size: clamp(.72rem, 2vw, .88rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+}
+
+.label::after {
+  content: "";
+  position: absolute;
+  inset: 0 -22px 0 auto;
+  width: 18px;
+  background: repeating-linear-gradient(to right, #fff 0 4px, transparent 4px 7px);
+}
+
+.offer {
+  margin: 1rem 0 0 -.04em;
+  font: italic clamp(2.7rem, 15.6vw, 5rem) / .95 var(--font-headline);
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.price {
+  display: flex;
+  align-items: flex-start;
+  margin: 0 0 -.04em -.015em;
+  font-size: 3.05em;
+  line-height: .87;
+  color: #ed172b;
+  letter-spacing: -.015em;
+}
+
+.price span {
+  font-size: .58em;
+  line-height: 1;
+}
+
+@media (min-width: 768px) {
+  .content { padding: 4rem clamp(2.5rem, 6vw, 5rem); }
+  .offer { font-size: clamp(3.25rem, 6.5vw, 5.75rem); }
+  .photo { inset: 0 0 0 auto; width: 62%; height: auto; }
+  .photo::before {
+    background: linear-gradient(90deg, #0a0a0a 0%, #0a0a0adc 10%, transparent 51%),
+      linear-gradient(0deg, #0a0a0a80, transparent 46%);
+  }
+  .ink { clip-path: polygon(0 0, 36% 0, 4% 100%, 71% 100%, 100% 0, 100% 100%, 0 100%); }
+  .photo::after { mask-image: linear-gradient(110deg, transparent 11%, #0009 23%, transparent 37%, transparent 75%, black); }
+}

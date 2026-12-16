@@ -3,38 +3,41 @@ import ArrowIcon from "@/components/ui/ArrowIcon";
 import HoneypotField from "@/components/ui/HoneypotField";
 import TurnstileWidget, { type TurnstileHandle } from "@/components/ui/TurnstileWidget";
 import { FormEvent, useRef, useState } from "react";
-import { schedule } from "@/lib/schedule";
+import { formatClassTime, schedule } from "@/lib/schedule";
 import { FORM_FAILURE_MESSAGE, HONEYPOT_FIELD, sendContactForm, type FormStatus } from "@/lib/contact-form";
 import { useFormStartedAt } from "@/lib/use-contact-form";
 // Trial-friendly classes for every age: beginner, all-levels and fundamentals classes. Advanced and competition classes are left out.
 const TRIAL_FRIENDLY = /Beginners welcome|All Levels|Fundamentals/;
-function startTime(range: string) {
-  const [h, m] = range.split("–")[0].trim().split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-}
 export type Audience = "kids" | "adults";
 const trialSlots = schedule.flatMap(day => day.classes.filter(slot => TRIAL_FRIENDLY.test(slot.subtitle)).map(slot => {
-  const time = startTime(slot.time);
+  const time = formatClassTime(slot.time.split(" – ")[0]);
   return { day: day.day, time, title: slot.title, label: `${day.day} · ${time} · ${slot.title}`, audience: (/^(Kids|Tiny)/.test(slot.title) ? "kids" : "adults") as Audience };
 }));
 const AUDIENCES: [Audience, string, string][] = [["kids", "KIDS", "Ages 4–14"], ["adults", "TEENS & ADULTS", "All levels"]];
 const inputClass = "w-full bg-[#201f1f] text-white p-4 border border-white/20 focus:border-[#CC1122] outline-none transition-colors";
 const stepClass = "flex items-center gap-3 font-headline text-sm tracking-[0.2em] text-zinc-300 mb-3";
-export default function TrialSessionForm({ idPrefix = "trial", defaultAudience = "kids" }: { idPrefix?: string; defaultAudience?: Audience }) {
+export default function TrialSessionForm({ idPrefix = "trial", defaultAudience = "kids", preferredClass }: {
+  idPrefix?: string;
+  defaultAudience?: Audience;
+  preferredClass?: string;
+}) {
+  const choices = preferredClass
+    ? [...trialSlots.filter(slot => slot.title === preferredClass), ...trialSlots.filter(slot => slot.title !== preferredClass)]
+    : trialSlots;
   const [audience, setAudience] = useState<Audience>(defaultAudience);
-  const [selection, setSelection] = useState(trialSlots.find(slot => slot.audience === defaultAudience)!.label);
+  const [selection, setSelection] = useState(choices.find(slot => slot.audience === defaultAudience)!.label);
   const [status, setStatus] = useState<FormStatus>("idle");
   const [sentSelection, setSentSelection] = useState("");
   const startedAt = useFormStartedAt();
   const turnstile = useRef<TurnstileHandle>(null);
-  const slots = trialSlots.filter(slot => slot.audience === audience);
+  const slots = choices.filter(slot => slot.audience === audience);
   function choose(label: string) {
     setSelection(label);
     if (status !== "sending") setStatus("idle");
   }
   function chooseAudience(next: Audience) {
     setAudience(next);
-    choose(trialSlots.find(slot => slot.audience === next)!.label);
+    choose(choices.find(slot => slot.audience === next)!.label);
   }
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
